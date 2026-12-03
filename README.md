@@ -9,7 +9,8 @@ API desenvolvida em Python para a entrega final da **A3** da Unidade Curricular 
 * **Arthur Santana**
 * **Caio Pertence**
 * **Davi Augusto**
-* **Davi de Assis**
+* **Lucas Belisário**
+* **Lucas Machado**
 
 ---
 
