@@ -1,154 +1,56 @@
-# API RESTful em Múltiplas Camadas (FastAPI + SQLite + Nginx) — Projeto A3
+# Termoterapia - protótipo de alta fidelidade
 
-API desenvolvida em Python para a entrega final da **A3** da Unidade Curricular de **Sistemas Distribuídos e Mobile** (UniBH — Prof. Fabrício Valadares), projetada para integração com o sistema de *front-end* desenvolvido na UC de **Usabilidade**.
+Abra `index.html` no Chrome ou no Edge (ou use a extensão Live Server do VS Code).
+Sem servidor e sem bibliotecas. A fonte de leitura fácil (Atkinson Hyperlegible) também vem do Google Fonts. As fontes (Baloo 2 e Figtree) vêm do Google Fonts; sem internet o app usa fontes do sistema.
 
----
+## Arquivos
+- `index.html`: estrutura da página.
+- `css/estilo.css`: cores e medidas (variáveis no `:root`) e estilos.
+- `js/app.js`: tudo o resto, nesta ordem:
+  1. Conteúdo: recursos (`R`), condições (`C`), objetivos (`O`), segurança (`SEG`), triagem (`Q`), orientações (`ORI`), informações (`INF`).
+  2. Estado e navegação.
+  3. Telas (objeto `V`, uma função por tela).
+  4. Eventos (clique, change, input).
 
-## 👥 Integrantes do Grupo (Ordem Alfabética)
+## Onde editar o conteúdo
+- Fichas e textos científicos: `R`, `EX` e `SEG` em `js/app.js` (campos "a preencher" ficam nas telas `ficha` e `comp`).
+- Perguntas e regra da triagem: `Q` e `decide`.
+- Cores: `:root` em `css/estilo.css`.
 
-* **Arthur Gabriel Santana dos Santos**
-* **Caio Martins Pertence**
-* **Davi Augusto Domingos da Silva Alves**
-* **Lucas Belisário Barbosa Teixeira**
-* **Lucas Machado Liz Rocha**
+## Dados salvos no navegador (localStorage)
+`t_role`, `t_user` (nome, e-mail, CREFITO e, no paciente, o `id` da conta na API; a senha não é guardada no navegador), `t_reg`, `t_fav`, `t_lemb`, `t_notas`, `t_chat`, `t_ult`, `t_acc` (preferências de acessibilidade), `t_art` (biblioteca de artigos do fisioterapeuta).
+Em Perfil > Apagar dados, tudo é removido, exceto o login (no paciente, os dados também são apagados no servidor).
 
----
+Paciente: login, triagem, registros, lembretes e chat usam a API (ver "Conexão com a API"). Fisioterapeuta: continua tudo local (a API não tem rotas para ele); artigos e anotações ficam no navegador. A lista de fisioterapeutas próximos vem da API, mas é de exemplo.
 
-## 🎯 Propósito da API
+## Conexão com a API
+1. Rode a API (repositório API-Termoterapia): `npm install` e `npm start` (porta 3000). Requer Node 22.13+.
+2. Abra o app (Live Server ou `index.html`). O endereço padrão é `http://localhost:3000/api`.
+3. Para usar outro endereço, defina antes do `app.js` no `index.html`:
+   `<script>window.TERMO_API='https://seu-servidor.com/api'</script>`
 
-Esta aplicação fornece um serviço de *back-end* RESTful para gerenciamento e persistência de registros, permitindo que aplicações clientes (como interfaces *web* e *mobile*) realizem operações completas de criação, leitura, atualização e exclusão (**CRUD**) de forma desacoplada, segura e padronizada via protocolo HTTP/JSON.
+Como funciona (`js/app.js`, bloco "API" no topo): a função `api()` faz as chamadas `fetch`; `sync()` baixa registros, lembretes, chat e última orientação e guarda no `localStorage` no formato que as telas já usavam. Ao criar, apagar ou enviar algo, o app chama a API e só então atualiza a tela.
 
-O projeto evoluiu de uma estrutura monolítica inicial para uma **arquitetura em múltiplas camadas**, separando responsabilidades entre roteamento, validação de modelos de dados, persistência relacional e proxy reverso.
+| Tela / ação | Rota da API |
+|---|---|
+| Entrar / criar conta (paciente) | `POST /pacientes` |
+| Triagem | `POST /pacientes/:id/triagem` (se a API cair, decide localmente) |
+| Registrar como me senti | `POST /pacientes/:id/registros` |
+| Lembretes | `POST` e `DELETE /pacientes/:id/lembretes` |
+| Chat | `POST /pacientes/:id/chat` |
+| Fisioterapeutas próximos | `GET /fisioterapeutas-proximos` |
+| Apagar meus dados | `DELETE /pacientes/:id/dados` |
 
----
+Observações: o id do paciente fica em `t_user`; contas antigas só locais (sem id) pedem novo login. A API não usa token: quem souber o id acessa os dados daquele paciente (ok para o trabalho, não para produção). Se o app for publicado em HTTPS, a API também precisa estar em HTTPS.
 
-## 🛠 Tecnologias Utilizadas
+## Acessibilidade
+Aba "Acessib." (e botão "Aa" antes do login): tamanho do texto, contraste (padrão, alto, escuro), negrito, espaçamento, fonte de leitura fácil, botões maiores, reduzir animações e leitura em voz alta. Código: `ACC`, `ap()` e `V.acc` em `js/app.js`; estilos `html[data-...]` em `css/estilo.css`.
 
-* **Python 3.8+**: Linguagem base da aplicação.
-* **uv**: Gerenciador de pacotes e ambientes virtuais ultrarrápido para Python.
-* **FastAPI**: *Framework web* assíncrono de alta performance com validação de dados via Pydantic.
-* **Uvicorn**: Servidor web ASGI responsável por executar a aplicação FastAPI.
-* **SQLite**: Banco de dados relacional para persistência local dos registros.
-* **Swagger UI (OpenAPI)**: Documentação interativa gerada automaticamente pela API.
-* **Nginx**: Servidor web atuando como proxy reverso na camada de borda.
 
----
+## Biblioteca de artigos (fisioterapeuta)
+Aba "Artigos": cadastro com título, autores, revista, ano, DOI ou link, tipo de estudo, certeza da evidência, condições e recursos relacionados, resultados e aplicação clínica. Os artigos vinculados aparecem na ficha do recurso (resultados, certeza e referências) e na contagem dos resultados da busca. Ficam salvos no navegador de cada pessoa; use "Importar ou exportar" para compartilhar com o grupo. O app não traz nenhum artigo pré-cadastrado, para não inventar referências. "Apagar dados" no Perfil não remove a biblioteca.
 
-## 🏗️ Arquitetura e Estrutura do Projeto
 
-O código da API foi organizado em módulos separados por responsabilidade:
-
-```text
-├── main.py          # Camada de Apresentação/Rotas (endpoints REST e status HTTP)
-├── models.py        # Camada de Contratos/Modelos (esquemas Pydantic de entrada e saída)
-├── database.py      # Camada de Persistência (conexão SQLite e criação de tabelas)
-└── pyproject.toml   # Definição de dependências e ambiente gerenciado pelo uv
-```
-
----
-
-## ⚙️ Modo de Execução
-
-### 1. Executando a API Localmente (com `uv`)
-
-1. Clone este repositório para o seu ambiente local:
-   ```bash
-   git clone <URL_DO_REPOSITORIO>
-   cd <PASTA_DO_PROJETO>
-   ```
-
-2. Instale o gerenciador **`uv`** (caso ainda não esteja instalado):
-   ```bash
-   pip install uv
-   ```
-
-3. Sincronize e instale as dependências do projeto (`fastapi` e `uvicorn`):
-   ```bash
-   uv sync
-   ```
-   *(Caso esteja inicializando o ambiente do zero: `uv init` seguido de `uv add fastapi uvicorn`).*
-
-4. Inicie o servidor local da API:
-   ```bash
-   uv run uvicorn main:app --reload
-   ```
-   *(Na primeira execução, o banco de dados SQLite será criado automaticamente).*
-
-5. A API estará disponível localmente em: `http://127.0.0.1:8000`
-
-### 2. Configuração do Proxy Reverso (Nginx — Ambiente Linux/Ubuntu)
-
-Para proteger a porta interna da aplicação e gerenciar o tráfego de borda:
-
-1. Instale o Nginx:
-   ```bash
-   sudo apt update
-   sudo apt install nginx
-   ```
-
-2. Configure o bloco `server` no arquivo de site do Nginx (ex.: `/etc/nginx/sites-available/default`) para encaminhar requisições ao Uvicorn:
-   ```nginx
-   server {
-       listen 80;
-       server_name _;
-
-       location / {
-           proxy_pass http://127.0.0.1:8000;
-           proxy_set_header Host $host;
-           proxy_set_header X-Real-IP $remote_addr;
-           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-       }
-   }
-   ```
-
-3. Teste e reinicie o serviço do Nginx:
-   ```bash
-   sudo nginx -t
-   sudo systemctl restart nginx
-   ```
-
----
-
-## 📖 Documentação Interativa (Swagger UI)
-
-A documentação completa da API, contendo esquemas de requisição/resposta e interface para testes diretos no navegador, está disponível via **Swagger UI**:
-
-* **Acesso Local:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-* **Acesso via Proxy Reverso (Nginx):** `http://<IP_OU_DOMINIO_DO_SERVIDOR>/docs`
-* **Especificação OpenAPI (JSON):** [http://127.0.0.1:8000/openapi.json](http://127.0.0.1:8000/openapi.json)
-
----
-
-## 🔌 Forma de Integração
-
-A comunicação entre o *front-end* (projeto da UC de Usabilidade) e esta API ocorre via requisições **HTTP/REST** com payload no formato **`application/json`**.
-
-* **URL Base:** `http://127.0.0.1:8000` (ou endereço configurado no Nginx)
-* **Cabeçalho padrão:** `Content-Type: application/json`
-* **Exemplo de requisição (`POST /registros`):**
-  ```json
-  {
-    "nome": "Exemplo de Registro",
-    "descricao": "Dados enviados pela interface de Usabilidade"
-  }
-  ```
-
----
-
-## 🚀 Principais Rotas e Retornos HTTP
-
-A API implementa os quatro verbos principais do protocolo HTTP (`GET`, `POST`, `PUT` e `DELETE`) e utiliza códigos de status HTTP padronizados para indicar o resultado de cada operação:
-
-| Método | Endpoint | Descrição | Principais Códigos de Status |
-| :--- | :--- | :--- | :--- |
-| **POST** | `/registros` | Cria um novo registro no banco de dados. | `201 Created` (Sucesso)<br>`400 Bad Request` / `422 Unprocessable Entity` (Dados inválidos)<br>`500 Internal Server Error` (Erro interno) |
-| **GET** | `/registros` | Retorna a lista completa de registros salvos. | `200 OK` (Sucesso)<br>`500 Internal Server Error` (Erro interno) |
-| **GET** | `/registros/{id}` | Busca os detalhes de um registro específico pelo ID. | `200 OK` (Encontrado)<br>`404 Not Found` (ID inexistente) |
-| **PUT** | `/registros/{id}` | Atualiza os dados de um registro existente. | `200 OK` (Atualizado)<br>`400 Bad Request` (Dados inválidos)<br>`404 Not Found` (ID inexistente) |
-| **DELETE** | `/registros/{id}` | Exclui permanentemente um registro do banco. | `200 OK` (Excluído)<br>`404 Not Found` (ID inexistente) |
-
----
-
-## 🎥 Vídeo Demonstrativo
-
-* **Link de Demonstração (Back-end + Front-end):** `[(https://youtu.be/2tk8rv82kE0?si=4G5DCJRDy-T5QRxa)]`
+## Imagens
+O app não traz imagens: os locais delas aparecem como espaços vazios com contorno tracejado, prontos para as fotos e ilustrações do grupo de fisioterapia. A tela inicial usa uma fotografia de fundo se existir o arquivo `img/fundo-inicio.jpg`; sem ele, mostra o fundo azul-marinho. Veja `img/LEIA-ME.txt` para a lista de espaços, tamanhos e como preencher (objeto `IM` e constante `FOTO` em `js/app.js`).
+No arquivo único `termoterapia-app.html` (e no link publicado) não há pasta `img/`; lá as imagens precisam ir embutidas (endereço `data:` em `IM` e em `FOTO`). Se você me enviar as imagens, eu embuto.
