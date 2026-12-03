@@ -6,11 +6,11 @@ API desenvolvida em Python para a entrega final da **A3** da Unidade Curricular 
 
 ## 👥 Integrantes do Grupo (Ordem Alfabética)
 
-* **Arthur Santana**
-* **Caio Pertence**
-* **Davi Augusto**
-* **Lucas Belisário**
-* **Lucas Machado**
+* **Arthur Gabriel Santana dos Santos**
+* **Caio Martins Pertence**
+* **Davi Augusto Domingos da Silva Alves**
+* **Lucas Belisário Barbosa Teixeira**
+* **Lucas Machado Liz Rocha**
 
 ---
 
